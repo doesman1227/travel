@@ -125,10 +125,7 @@ mile-trip|マイルで飛行機に乗る旅||普段の支出から貯めたマ�
 # 領域と細目。字下げの無い行が領域で 領域名|英字|アイコン|参照先、
 # 字下げした行が細目で 細目名|slug,slug。同じものは一つの細目にだけ置く。
 # 細目が一行も無い領域は、まだ行ったところが無いもの。
-# 「近所と日常」は旅のノートの「非日常の段階」の一段目にあたる受け皿で、
-# いつもの散歩道や週末に行く場所を置く。
 USES = """
-近所と日常|NEARBY|pin|note.html#steps
 自然|NATURE|tree|note.html#touch
   景勝地|kamikochi,yufugawa,daikanbo
   湿原|oze
@@ -191,7 +188,7 @@ PREF_NAMES = [p for _, _, ps in REGIONS for p in ps.split()]
 
 # 地図に置くための座標。区切りは | で、順番は slug | 緯度 | 経度。
 # picks.html の地図（map.js）が読む。ここに書いたものだけが点になる。
-# ★近所と日常の場所は書かない。点を置くと、どこに住んでいるかが分かってしまう。
+# ★家の近所の場所は書かない。点を置くと、どこに住んでいるかが分かってしまう。
 # ヒメボタルの場所も、座標をそのまま公開することになるので書いていない。
 COORDS = """
 konpira|34.30926|133.82874
@@ -239,8 +236,8 @@ ASSETS = ["style.css", "app.js", "map.js", "pref.js"]
 PAGES = ["index.html", "picks.html", "want.html"]
 SLUG = re.compile(r"^[a-z0-9-]+$")
 YEAR = re.compile(r"^[12][0-9]{3}$")
-# app.js が領域の外のものと「いま」の節に使うアイコン。どのページにも要る。
-ALWAYS = ["star", "sparkle"]
+# app.js が領域の外のものと「いま」の節に、pref.js が都道府県別に使うアイコン。どのページにも要る。
+ALWAYS = ["star", "sparkle", "pin"]
 
 
 def rows(block, cols):

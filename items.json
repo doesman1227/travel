@@ -420,14 +420,6 @@
   ],
   "uses": [
     {
-      "name": "近所と日常",
-      "en": "NEARBY",
-      "icon": "pin",
-      "ref": "note.html#steps",
-      "subs": [],
-      "n": 0
-    },
-    {
       "name": "自然",
       "en": "NATURE",
       "icon": "tree",
