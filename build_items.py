@@ -32,9 +32,6 @@ NOTE = ("場所・旅行（行ったところ・また行きたいところ・�
 # 年は行った年。分からないものは空にしておく（「時期不明」に入る）。
 ROWS = """
 mountain-climb|週末の登山|2026|||../musings/posts/p143.html
-park|鳥の多い公園||||
-gym-bath|ジムの大きなお風呂||||
-cinema|映画館||||
 konpira|金毘羅宮|||https://www.google.com/maps?cid=1845215252137377470|
 karasawa|涸沢カール|||https://www.google.com/maps?cid=8545746145143056529|
 kamikochi|上高地|||https://www.google.com/maps?cid=11127904433132550151|
@@ -76,9 +73,6 @@ shichifuku|七福温泉 宇戸の庄||閉業|https://www.google.com/maps?cid=173
 PICKS = {
     "mountain-climb": "頂上に着いたとき、下山したあと、眠る前。大変だったからこそ、"
                       "そのあとの喜びが大きかった。登山の翌日、仕事が苦にならず頭がすっきりしていた。",
-    "park": "家からすぐ行ける。いまの家を気に入っている理由のひとつ。",
-    "gym-bath": "運動のあとにほどける。人のいる場所にいることも目的のうち。",
-    "cinema": "週末に行く。日常から離れて作品に入る時間。",
     # ここから下は Google マップの「また行きたい場所」リストから移した。
     # 理由はまだ書いていないので、ひとまず場所の種類を入れてある。
     "konpira": "神社",
@@ -135,9 +129,6 @@ mile-trip|マイルで飛行機に乗る旅||普段の支出から貯めたマ�
 # いつもの散歩道や週末に行く場所を置く。
 USES = """
 近所と日常|NEARBY|pin|note.html#steps
-  公園|park
-  おふろ|gym-bath
-  映画館|cinema
 自然|NATURE|tree|note.html#touch
   景勝地|kamikochi,yufugawa,daikanbo
   湿原|oze
@@ -161,6 +152,42 @@ USES = """
   パンと菓子と喫茶|letao,tomonaga,mamedake
 遠くの国|ABROAD|globe|note.html#support
 """
+
+# 都道府県。区切りは | で、順番は 都道府県 | slug,slug。index.html の「都道府県別」が読む。
+# 都道府県名は下の PREF_NAMES の書き方に揃える（違う語はビルドで止まる）。並びは自由で、
+# ページでは北から南へ（PREF_NAMES の順に）並べ直す。同じものは一つの県にだけ置く。
+# ここに無い行ったところは「都道府県不明」にまとめて出る。座標を書かない場所
+# （ヒメボタルなど）でも、県までなら場所の特定にはならないので書いてよい。
+PREFS = """
+北海道|letao
+岩手県|mikoda
+宮城県|zenjiro
+茨城県|yukyu
+栃木県|british-villa,nantai
+群馬県|oze,yamanohana
+千葉県|imai-sakura,shichibei
+東京都|bana,suisaitei
+長野県|karasawa,kamikochi
+和歌山県|okunoin
+鳥取県|gyosantei
+香川県|konpira,teshima
+愛媛県|ebisumaru
+熊本県|imakin,daikanbo
+大分県|fukashima,kabeyu,yufugawa,tomonaga,bogatsuru,hatozu,shioyu,matama,mamedake
+宮崎県|futagami,tenan
+"""
+
+# 都道府県の正しい書き方と、ページでまとめる地方。北から南の順。
+REGIONS = [
+    ("北海道・東北", "HOKKAIDO & TOHOKU", "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県"),
+    ("関東", "KANTO", "茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県"),
+    ("中部", "CHUBU", "新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県"),
+    ("近畿", "KINKI", "三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県"),
+    ("中国", "CHUGOKU", "鳥取県 島根県 岡山県 広島県 山口県"),
+    ("四国", "SHIKOKU", "徳島県 香川県 愛媛県 高知県"),
+    ("九州・沖縄", "KYUSHU & OKINAWA", "福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県"),
+]
+PREF_NAMES = [p for _, _, ps in REGIONS for p in ps.split()]
 
 # 地図に置くための座標。区切りは | で、順番は slug | 緯度 | 経度。
 # picks.html の地図（map.js）が読む。ここに書いたものだけが点になる。
@@ -208,7 +235,7 @@ OUT = """
 # 領域に出していないものについての一行。出していないものが無ければ空。
 LEFT = ""
 
-ASSETS = ["style.css", "app.js", "map.js"]
+ASSETS = ["style.css", "app.js", "map.js", "pref.js"]
 PAGES = ["index.html", "picks.html", "want.html"]
 SLUG = re.compile(r"^[a-z0-9-]+$")
 YEAR = re.compile(r"^[12][0-9]{3}$")
@@ -344,6 +371,20 @@ def main():
     here = Path(__file__).resolve().parent
     check_icons(here, [u["icon"] for u in uses] + ALWAYS)
 
+    # 都道府県。PREF_NAMES に無い書き方や、ROWS に無い slug、二つの県に置いた slug はここで止める。
+    pref_seen = []
+    for p in rows(PREFS, ["pref", "slugs"]):
+        if p["pref"] not in PREF_NAMES:
+            raise SystemExit(f"PREFS の都道府県名が違う（「県」「府」「都」まで書く）: {p['pref']}")
+        for c in [c.strip() for c in p["slugs"].split(",") if c.strip()]:
+            if c not in by_slug:
+                raise SystemExit(f"PREFS に ROWS に無い slug がある: {c}")
+            if c in pref_seen:
+                raise SystemExit(f"PREFS で二つの県に置かれた slug がある: {c}")
+            pref_seen.append(c)
+            by_slug[c]["pref"] = p["pref"]
+    regions = [{"name": n, "en": en, "prefs": ps.split()} for n, en, ps in REGIONS]
+
     # 地図の座標。ROWS に無い slug や、日本の外に出る値はここで止める。
     for c in rows(COORDS, ["slug", "lat", "lng"]):
         if c["slug"] not in by_slug:
@@ -364,6 +405,7 @@ def main():
         "items": [{k: v for k, v in i.items() if v} for i in items],
         "wants": [{k: v for k, v in w.items() if v} for w in wants],
         "uses": uses,
+        "regions": regions,
         "left": LEFT,
     }
     (here / "items.json").write_text(
