@@ -376,6 +376,102 @@
       "url": "https://www.google.com/maps?cid=17362073861751569408",
       "use": "温泉と宿",
       "sub": "温泉"
+    },
+    {
+      "slug": "odawara-castle",
+      "title": "小田原城",
+      "url": "https://www.google.com/maps?cid=8844996119651023042",
+      "use": "街と建築",
+      "sub": "城と史跡",
+      "pref": "神奈川県"
+    },
+    {
+      "slug": "miyuki-beach",
+      "title": "御幸の浜",
+      "url": "https://www.google.com/maps?cid=3029806558431406994",
+      "use": "自然",
+      "sub": "島と海",
+      "pref": "神奈川県"
+    },
+    {
+      "slug": "rakujuen",
+      "title": "楽寿園",
+      "url": "https://www.google.com/maps?cid=402143295366592709",
+      "use": "街と建築",
+      "sub": "建築と公園",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "mizube-sanpo",
+      "title": "水辺の散歩道",
+      "url": "https://www.google.com/maps?cid=8384635713723868785",
+      "use": "自然",
+      "sub": "湧水と川",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "mishima-taisha",
+      "title": "三嶋大社",
+      "url": "https://www.google.com/maps?cid=210925030818136168",
+      "use": "街と建築",
+      "sub": "寺社",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "genbe-river",
+      "title": "源兵衛川",
+      "url": "https://www.google.com/maps?cid=13404906076506982186",
+      "use": "自然",
+      "sub": "湧水と川",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "kakitagawa",
+      "title": "柿田川湧水群",
+      "url": "https://www.google.com/maps?cid=13114022169333299924",
+      "use": "自然",
+      "sub": "湧水と川",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "sakuragawa",
+      "title": "桜川",
+      "url": "https://www.google.com/maps?cid=17043833772032440775",
+      "use": "自然",
+      "sub": "湧水と川",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "egawa-tei",
+      "title": "江川邸",
+      "url": "https://www.google.com/maps?cid=12894937024761479195",
+      "use": "街と建築",
+      "sub": "城と史跡",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "nirayama-furnace",
+      "title": "韮山反射炉",
+      "url": "https://www.google.com/maps?cid=515233950563483598",
+      "use": "街と建築",
+      "sub": "城と史跡",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "shuzenji",
+      "title": "修禅寺",
+      "url": "https://www.google.com/maps?cid=12985407485604260770",
+      "use": "街と建築",
+      "sub": "寺社",
+      "pref": "静岡県"
+    },
+    {
+      "slug": "shuzenji-hie",
+      "title": "修善寺 日枝神社",
+      "url": "https://www.google.com/maps?cid=7941516645903248844",
+      "use": "街と建築",
+      "sub": "寺社",
+      "pref": "静岡県"
     }
   ],
   "wants": [
@@ -428,9 +524,10 @@
         "景勝地",
         "湿原",
         "島と海",
+        "湧水と川",
         "桜とホタル"
       ],
-      "n": 9
+      "n": 14
     },
     {
       "name": "街と建築",
@@ -439,10 +536,11 @@
       "ref": "note.html#touch",
       "subs": [
         "寺社",
+        "城と史跡",
         "建築と公園",
         "市場"
       ],
-      "n": 5
+      "n": 12
     },
     {
       "name": "美術と展示",

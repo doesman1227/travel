@@ -66,6 +66,18 @@ mikoda|盛岡神子田朝市|||https://www.google.com/maps?cid=14982991971668411
 yukyu|悠久|||https://www.google.com/maps?cid=17394317688544276958|
 shichibei|観音食堂 丼屋 七兵衛|||https://www.google.com/maps?cid=13698544910125792317|
 shichifuku|七福温泉 宇戸の庄||閉業|https://www.google.com/maps?cid=17362073861751569408|
+odawara-castle|小田原城|||https://www.google.com/maps?cid=8844996119651023042|
+miyuki-beach|御幸の浜|||https://www.google.com/maps?cid=3029806558431406994|
+rakujuen|楽寿園|||https://www.google.com/maps?cid=402143295366592709|
+mizube-sanpo|水辺の散歩道|||https://www.google.com/maps?cid=8384635713723868785|
+mishima-taisha|三嶋大社|||https://www.google.com/maps?cid=210925030818136168|
+genbe-river|源兵衛川|||https://www.google.com/maps?cid=13404906076506982186|
+kakitagawa|柿田川湧水群|||https://www.google.com/maps?cid=13114022169333299924|
+sakuragawa|桜川|||https://www.google.com/maps?cid=17043833772032440775|
+egawa-tei|江川邸|||https://www.google.com/maps?cid=12894937024761479195|
+nirayama-furnace|韮山反射炉|||https://www.google.com/maps?cid=515233950563483598|
+shuzenji|修禅寺|||https://www.google.com/maps?cid=12985407485604260770|
+shuzenji-hie|修善寺 日枝神社|||https://www.google.com/maps?cid=7941516645903248844|
 """
 
 # また行きたいところ。ここに載せた分だけ picks.html に出る。
@@ -129,11 +141,13 @@ USES = """
 自然|NATURE|tree|note.html#touch
   景勝地|kamikochi,yufugawa,daikanbo
   湿原|oze
-  島と海|fukashima,hatozu,matama
+  島と海|fukashima,hatozu,matama,miyuki-beach
+  湧水と川|kakitagawa,genbe-river,mizube-sanpo,sakuragawa
   桜とホタル|imai-sakura,himebotaru
 街と建築|TOWN|home|note.html#touch
-  寺社|konpira,futagami,okunoin
-  建築と公園|british-villa
+  寺社|konpira,futagami,okunoin,mishima-taisha,shuzenji,shuzenji-hie
+  城と史跡|odawara-castle,egawa-tei,nirayama-furnace
+  建築と公園|british-villa,rakujuen
   市場|mikoda
 美術と展示|ART|frame|note.html#touch
   美術館|teshima
@@ -164,7 +178,9 @@ PREFS = """
 群馬県|oze,yamanohana
 千葉県|imai-sakura,shichibei
 東京都|bana,suisaitei
+神奈川県|odawara-castle,miyuki-beach
 長野県|karasawa,kamikochi
+静岡県|rakujuen,mizube-sanpo,mishima-taisha,genbe-river,kakitagawa,sakuragawa,egawa-tei,nirayama-furnace,shuzenji,shuzenji-hie
 和歌山県|okunoin
 鳥取県|gyosantei
 香川県|konpira,teshima
