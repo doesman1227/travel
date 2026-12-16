@@ -107,8 +107,9 @@ function render(data) {
   const uses = data.uses || [];
   const byTitle = (a, b) => a.title.localeCompare(b.title, "ja");
 
-  // お気に入りのレーン。メモを持つものだけが出る。新しい年のものから。
-  const picks = items.filter(it => it.memo)
+  // お気に入りのレーン。メモか印（again）を持つものだけが出る。新しい年のものから。
+  // 印は、理由を書かずにチェックだけ付けたもの（場所・旅行の管理パネルから付く）。
+  const picks = items.filter(it => it.memo || it.again)
     .sort((a, b) => (b.year || "0").localeCompare(a.year || "0") || byTitle(a, b));
   const pickBox = document.querySelector("[data-picks]");
   if (pickBox) pickBox.innerHTML = picks.length ? useGroups(picks, uses, "./")

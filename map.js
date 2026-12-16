@@ -1,6 +1,6 @@
 // 「また行きたいところ」を地図に置く。場所・旅行の picks.html だけが読む。
 // 共通の app.js は三セクションで同じ文面なので、地図はこちらに分けてある。
-// 点になるのは、メモを持っていて（＝また行きたい）、座標も持っているものだけ。
+// 点になるのは、また行きたい（メモか印 again を持つ）もので、座標も持っているものだけ。
 // 座標は build_items.py の COORDS にある。近所の場所は住まいが分かるので座標を持たせない。
 (() => {
   const box = document.getElementById("map");
@@ -8,7 +8,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
   fetch("items.json", {cache: "no-cache"}).then(r => r.json()).then(data => {
-    const spots = (data.items || []).filter(it => it.memo && it.lat && it.lng);
+    const spots = (data.items || []).filter(it => (it.memo || it.again) && it.lat && it.lng);
     if (!spots.length) { box.closest("section")?.remove(); return; }
 
     const map = L.map(box, {scrollWheelZoom: false});

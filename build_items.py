@@ -18,14 +18,16 @@
 直し方は三通り。Mac の管理パネル（http://localhost:8787/db/travel/）から直すか、
 data.json を手で直して python3 build_items.py を走らせるか、GitHub の編集画面で
 data.json を直してコミットするか（.github/workflows/build.yml が代わりにビルドする）。
-どちらの場合も、手元で続きを直すときは先に git pull しておく（向こうのコミットが増えているため）。
+どの場合も、手元で続きを直すときは先に git pull しておく（向こうのコミットが増えているため）。
 
 data.json のキー:
-- rows    行ったところ。{slug, title, year, note, url, source}。空の欄は書かない。
-          年は行った年。分からないものは空にしておく（「時期不明」に入る）。
-- picks   また行きたいところ。{slug: メモ}。ここに載せた分だけ picks.html に出る。
+- rows    行ったところ。{slug, title, year, note, url, source, memo}。空の欄は書かない。
+          memo は、また行きたい印の無い行のメモ（ページには出ない）。
+          年は行った年。分からないものは空にしておく。
+- picks   また行きたいところ。{slug: メモ}。ここに載せた分だけ picks.html に出る。メモは空でもよい。
 - wants   行ってみたいところ。{slug, title, note, memo, use, sub, state, url, source}。
           use は uses の領域名から。state に「いま」と書くと want.html の先頭の節に入る。
+- others  どのチェックも付いていない場所。wants と同じ欄に year を足したもの。ページには出ない。
 - uses    領域と細目。[{name, en, icon, ref, subs: [{name, slugs}]}]。同じ slug は一つの細目にだけ。
           細目が一つも無い領域は、まだ行ったところが無いもの。
 - out     領域に入れない slug。
@@ -49,7 +51,11 @@ NOTE = ("場所・旅行（行ったところ・また行きたいところ・�
 
 ROW_KEYS = ["slug", "title", "year", "note", "url", "source"]
 WANT_KEYS = ["slug", "title", "note", "memo", "use", "sub", "state", "url", "source"]
-DATA_KEYS = ["rows", "picks", "wants", "uses", "out", "left", "prefs", "coords"]
+# 行ったところだけが持てる欄。また行きたい印を付けていないときのメモの置き場（ページには出ない）。
+ROW_EXTRA = ["memo"]
+# どのチェックも付いていない場所。データには残すが、ページには出さない。
+OTHER_KEYS = ["slug", "title", "year", "note", "memo", "use", "sub", "state", "url", "source"]
+DATA_KEYS = ["rows", "picks", "wants", "others", "uses", "out", "left", "prefs", "coords"]
 
 # 都道府県の正しい書き方と、ページでまとめる地方。北から南の順。
 REGIONS = [
@@ -79,13 +85,16 @@ def fail(msg):
     raise DataError(msg)
 
 
-def table(data, key, cols):
-    """data[key] の各件を、cols の順に全部の欄をそろえた辞書にする。知らない欄は止める。"""
+def table(data, key, cols, allowed=()):
+    """data[key] の各件を、cols の順に全部の欄をそろえた辞書にする。知らない欄は止める。
+
+    allowed は書いてあってもよいが items.json には出さない欄。
+    """
     out = []
     for n, r in enumerate(data[key], 1):
         if not isinstance(r, dict):
             fail(f"{key} の{n}件目が {{…}} の形になっていない")
-        extra = sorted(set(r) - set(cols))
+        extra = sorted(set(r) - set(cols) - set(allowed))
         if extra:
             fail(f"{key} の{n}件目に知らない欄がある: {extra}")
         out.append({c: str(r.get(c, "")).strip() for c in cols})
@@ -94,6 +103,7 @@ def table(data, key, cols):
 
 def load(here):
     data = json.loads((here / "data.json").read_text(encoding="utf-8"))
+    data.setdefault("others", [])  # 2026-12-16 に足したキー。無い data.json も読めるように。
     for k in DATA_KEYS:
         if k not in data:
             fail(f"data.json に {k} が無い")
@@ -163,15 +173,18 @@ def stamp_assets(here):
 
 def build_payload(data, here):
     """items.json の中身を作る。書き込みはしない。不正なら DataError。"""
-    items = table(data, "rows", ROW_KEYS)
+    items = table(data, "rows", ROW_KEYS, ROW_EXTRA)
     wants = table(data, "wants", WANT_KEYS)
+    others = table(data, "others", OTHER_KEYS)
 
     for it in items:
         check_common(it, "ROWS")
     for w in wants:
         check_common(w, "WANTS")
+    for o in others:
+        check_common(o, "OTHERS")
 
-    slugs = [i["slug"] for i in items] + [w["slug"] for w in wants]
+    slugs = [i["slug"] for i in items] + [w["slug"] for w in wants] + [o["slug"] for o in others]
     dup = sorted({s for s in slugs if slugs.count(s) > 1})
     if dup:
         fail(f"slug が重なっている: {dup}")
@@ -181,8 +194,11 @@ def build_payload(data, here):
     unknown = sorted(set(picks) - set(by_slug))
     if unknown:
         fail(f"PICKS に ROWS に無い slug がある: {unknown}")
+    # また行きたい印。理由（メモ）は空でもよい。印があれば picks.html に出る。
     for slug, memo in picks.items():
-        by_slug[slug]["memo"] = memo
+        if str(memo).strip():
+            by_slug[slug]["memo"] = str(memo).strip()
+        by_slug[slug]["again"] = True
 
     # 領域と細目。
     uses, seen = [], []
@@ -219,37 +235,41 @@ def build_payload(data, here):
         fail(f"USES にも OUT にも無い slug がある: {nowhere}")
 
     names = {u["name"] for u in uses}
-    bad = sorted({w["use"] for w in wants if w["use"] and w["use"] not in names})
+    bad = sorted({w["use"] for w in wants + others if w["use"] and w["use"] not in names})
     if bad:
         fail(f"WANTS の領域が領域名に無い: {bad}")
-    bad = sorted({w["state"] for w in wants if w["state"] not in ("", "いま")})
+    bad = sorted({w["state"] for w in wants + others if w["state"] not in ("", "いま")})
     if bad:
         fail(f"WANTS の状態は空か「いま」だけ: {bad}")
 
     check_icons(here, [u["icon"] for u in uses] + ALWAYS)
 
-    # 都道府県。PREF_NAMES に無い書き方や、ROWS に無い slug、二つの県に置いた slug はここで止める。
+    # 都道府県と座標は、行ったところ・行ってみたいところ・どれも無しのどれにも付けられる
+    # （チェックを付け替えても失われないように）。ページに出るのは行ったところの分だけ。
+    any_slug = dict(by_slug, **{w["slug"]: w for w in wants}, **{o["slug"]: o for o in others})
+
+    # 都道府県。PREF_NAMES に無い書き方や、どこにも無い slug、二つの県に置いた slug はここで止める。
     pref_seen = []
     for p in data["prefs"]:
         if p["pref"] not in PREF_NAMES:
             fail(f"PREFS の都道府県名が違う（「県」「府」「都」まで書く）: {p['pref']}")
         for c in [c.strip() for c in p["slugs"] if c.strip()]:
-            if c not in by_slug:
+            if c not in any_slug:
                 fail(f"PREFS に ROWS に無い slug がある: {c}")
             if c in pref_seen:
                 fail(f"PREFS で二つの県に置かれた slug がある: {c}")
             pref_seen.append(c)
-            by_slug[c]["pref"] = p["pref"]
+            any_slug[c]["pref"] = p["pref"]
     regions = [{"name": n, "en": en, "prefs": ps.split()} for n, en, ps in REGIONS]
 
     # 地図の座標。ROWS に無い slug や、日本の外に出る値はここで止める。
     for c in data["coords"]:
-        if c["slug"] not in by_slug:
+        if c["slug"] not in any_slug:
             fail(f"COORDS に ROWS に無い slug がある: {c['slug']}")
         lat, lng = float(c["lat"]), float(c["lng"])
         if not (20 <= lat <= 46 and 122 <= lng <= 154):
             fail(f"COORDS の座標が日本の外: {c['slug']}")
-        by_slug[c["slug"]]["lat"], by_slug[c["slug"]]["lng"] = lat, lng
+        any_slug[c["slug"]]["lat"], any_slug[c["slug"]]["lng"] = lat, lng
 
     # 写真は images/<slug>.jpg に置いてあれば拾う。items.json は生成物なので、
     # 写真があるかどうかはファイルの側で決める（誰も items.json に書き戻さない）。
