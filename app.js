@@ -64,7 +64,7 @@ function useGroups(list, uses, home) {
   }).join("");
 }
 
-// 領域別の一枚。細目ごとに題名を並べる。まだ何も無い領域はそう書く。
+// 領域別の一枚。細目ごとに題名を並べる。
 function useCard(u, list, wanted) {
   const rows = (u.subs || []).map(name => {
     const got = list.filter(it => it.sub === name);
@@ -83,21 +83,6 @@ function useCard(u, list, wanted) {
       <span class="n">${n}${wn}</span>
     </div>
     ${rows ? `<dl class="subs">${rows}</dl>` : `<p class="none">まだありません。</p>`}
-  </div>`;
-}
-
-// 年別の帯。優待の「届く月」と同じ形。年を持たないものは最後の「時期不明」へ。
-function yearBlock(label, list, max) {
-  const w = list.length ? Math.max(4, Math.round(list.length / max * 100)) : 0;
-  const items = list.map(it => `<li><span>${titleLink(it)}</span>${
-    it.note ? `<span class="w">${esc(it.note)}</span>` : ""}</li>`).join("");
-  return `<div class="month${list.length ? "" : " none"}">
-    <div class="mh">
-      <span class="mn">${esc(label)}</span>
-      <span class="track"><span class="bar" style="width:${w}%"></span>
-        <span class="mc">${list.length ? list.length + "件" : "なし"}</span></span>
-    </div>
-    ${list.length ? `<ul>${items}</ul>` : ""}
   </div>`;
 }
 
@@ -135,8 +120,10 @@ function render(data) {
   // 領域別
   const placed = items.filter(it => it.use);
   const useBox = document.querySelector("[data-uses]");
-  if (useBox) useBox.innerHTML = uses.length
-    ? uses.map(u => useCard(u, placed.filter(it => it.use === u.name).sort(byTitle),
+  // 一件も入っていない領域は出さない。やりたいことだけの領域は、やりたいことのページに出る。
+  const filled = uses.filter(u => placed.some(it => it.use === u.name));
+  if (useBox) useBox.innerHTML = filled.length
+    ? filled.map(u => useCard(u, placed.filter(it => it.use === u.name).sort(byTitle),
         wants.filter(w => w.use === u.name).length)).join("")
     : `<p class="empty">まだありません。</p>`;
 
@@ -144,21 +131,30 @@ function render(data) {
   const leftBox = document.querySelector("[data-left]");
   if (leftBox) leftBox.textContent = data.left || "";
 
-  // 年別。一件も年を持たないときは、空の帯が並ぶだけなので節ごと出さない。
-  const yearBox = document.querySelector("[data-years]");
-  if (yearBox) {
-    const years = [...new Set(items.map(it => it.year).filter(Boolean))].sort().reverse();
-    if (!years.length) {
-      yearBox.closest("section")?.remove();
-      document.querySelector('.toc a[href="#years"]')?.closest("li")?.remove();
-    } else {
-      const unknown = items.filter(it => !it.year).sort(byTitle);
-      const rows = years.map(y => [y + "年", items.filter(it => it.year === y).sort(byTitle)]);
-      if (unknown.length) rows.push(["時期不明", unknown]);
-      const max = Math.max(1, ...rows.map(([, l]) => l.length));
-      yearBox.innerHTML = rows.map(([label, l]) => yearBlock(label, l, max)).join("");
-    }
-  }
+  // 一つの領域だけを抜き出す一枚（food.html の「食べたモノ・食べたいモノ」）。
+  // data-use-list に領域名、data-lane に items（やったこと）か wants（やりたいこと）。
+  // 細目ごとに節を分ける。この描き込み先を持たないページでは何もしない。
+  document.querySelectorAll("[data-use-list]").forEach(box => {
+    const u = uses.find(x => x.name === box.dataset.useList) || {name: box.dataset.useList, subs: []};
+    const src = box.dataset.lane === "wants" ? wants : items;
+    const got = src.filter(it => it.use === u.name)
+      .sort((a, b) => (b.year || "0").localeCompare(a.year || "0") || byTitle(a, b));
+    const subs = [...(u.subs || [])];
+    got.forEach(it => { if (it.sub && !subs.includes(it.sub)) subs.push(it.sub); });
+    const groups = subs.map(s => [s, got.filter(it => it.sub === s)]);
+    const rest = got.filter(it => !it.sub);
+    if (rest.length) groups.push(["そのほか", rest]);
+    box.innerHTML = got.length ? groups.map(([name, l]) => l.length ? `<div class="cg">
+      <div class="cgh">
+        <span class="badge">${icon(u.icon)}</span>
+        <h3>${esc(name)}</h3>
+        <span class="n">${l.length}件</span>
+      </div>
+      <div class="picks">${l.map(it => card(it, u.icon, "./")).join("")}</div>
+    </div>` : "").join("") : `<p class="empty">まだありません。</p>`;
+    const n = box.closest("section")?.querySelector("[data-use-count]");
+    if (n) n.textContent = got.length ? got.length + "件" : "";
+  });
 
   document.querySelectorAll("[data-count]").forEach(el => {
     const k = el.dataset.count;
@@ -182,6 +178,6 @@ openCaution();
 // 一度来た人のブラウザには古い items.json が残っている。ページだけ新しくなると
 // 形が噛み合わず全部が読み込み失敗になるので、毎回サーバーに確かめさせる。
 fetch("items.json", {cache: "no-cache"}).then(r => r.json()).then(render).catch(() => {
-  document.querySelectorAll("[data-picks],[data-wants],[data-uses],[data-years]").forEach(
+  document.querySelectorAll("[data-picks],[data-wants],[data-uses],[data-use-list]").forEach(
     el => el.innerHTML = `<p class="empty">データを読み込めませんでした。</p>`);
 });
