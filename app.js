@@ -65,12 +65,13 @@ function useGroups(list, uses, home) {
 }
 
 // 領域別の一枚。細目ごとに題名を並べる。
+// ひとことメモ（picks の memo）は、名前に重ねたときに出す。
 function useCard(u, list, wanted) {
+  const un = it => `<span class="un"${it.memo ? ` title="${esc(it.memo)}"` : ""}>${titleLink(it)}</span>`;
   const rows = (u.subs || []).map(name => {
     const got = list.filter(it => it.sub === name);
     if (!got.length) return "";
-    const names = got.map(it => `<span class="un">${titleLink(it)}</span>`).join("");
-    return `<div class="sub"><dt>${esc(name)}</dt><dd>${names}</dd></div>`;
+    return `<div class="sub"><dt>${esc(name)}</dt><dd>${got.map(un).join("")}</dd></div>`;
   }).join("");
   const n = list.length ? `${list.length}件` : "";
   const wn = wanted ? `<span class="wn${n ? "" : " solo"}">これから${wanted}</span>` : "";
@@ -117,15 +118,19 @@ function render(data) {
       : `<p class="empty">まだありません。</p>`;
   }
 
-  // 領域別
+  // 領域別。index は全件、picks は data-lane="picks" で、また◯◯たいものだけを同じ形で並べる。
   const placed = items.filter(it => it.use);
-  const useBox = document.querySelector("[data-uses]");
-  // 一件も入っていない領域は出さない。やりたいことだけの領域は、やりたいことのページに出る。
-  const filled = uses.filter(u => placed.some(it => it.use === u.name));
-  if (useBox) useBox.innerHTML = filled.length
-    ? filled.map(u => useCard(u, placed.filter(it => it.use === u.name).sort(byTitle),
-        wants.filter(w => w.use === u.name).length)).join("")
-    : `<p class="empty">まだありません。</p>`;
+  const pickPlaced = picks.filter(it => it.use);
+  document.querySelectorAll("[data-uses]").forEach(useBox => {
+    const isPicks = useBox.dataset.lane === "picks";
+    const list = isPicks ? pickPlaced : placed;
+    // 一件も入っていない領域は出さない。やりたいことだけの領域は、やりたいことのページに出る。
+    const filled = uses.filter(u => list.some(it => it.use === u.name));
+    useBox.innerHTML = filled.length
+      ? filled.map(u => useCard(u, list.filter(it => it.use === u.name).sort(byTitle),
+          isPicks ? 0 : wants.filter(w => w.use === u.name).length)).join("")
+      : `<p class="empty">まだありません。</p>`;
+  });
 
   // 領域に入れていないものがどこへ行ったのかは、黙って消すより書いておく
   const leftBox = document.querySelector("[data-left]");

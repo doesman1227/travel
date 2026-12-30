@@ -1,4 +1,5 @@
-// 行ったところを都道府県別に並べる。場所・旅行の index.html だけが読む。
+// 行ったところを都道府県別に並べる。場所・旅行の index.html と picks.html が読む。
+// picks.html では data-lane="picks" を付けて、また行きたいところ（メモか印 again を持つもの）だけにする。
 // 共通の app.js は三セクションで同じ文面なので、都道府県別はこちらに分けてある（map.js と同じ考え）。
 // 地方ごとに一枚のカードにして、その中に県ごとの行を置く。見た目は領域別のカードと同じ形。
 // 県は build_items.py の PREFS に書く。書いていない行ったところは「都道府県不明」にまとめる。
@@ -13,7 +14,8 @@
   const names = list => list.map(it => `<span class="un">${link(it)}</span>`).join("");
 
   fetch("items.json", {cache: "no-cache"}).then(r => r.json()).then(data => {
-    const items = data.items || [];
+    const all = data.items || [];
+    const items = box.dataset.lane === "picks" ? all.filter(it => it.memo || it.again) : all;
     const byTitle = (a, b) => a.title.localeCompare(b.title, "ja");
     let shown = 0, prefN = 0;
 
